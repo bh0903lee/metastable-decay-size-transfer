@@ -1,0 +1,5 @@
+# Python 3.10 (3.10.16 was used)
+numpy==1.26.4
+scipy==1.15.2
+torch==2.9.0      # CUDA 12.8 build was used: pip install torch==2.9.0 --index-url https://download.pytorch.org/whl/cu128
+triton==3.5.0     # GPU kernel (main/gpu_kernel.py); installed with torch on Linux

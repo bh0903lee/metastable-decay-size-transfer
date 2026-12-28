@@ -1,0 +1,116 @@
+{
+ "numbers": {
+  "goodness_repeats": 1000,
+  "grid_of_simulation": 64,
+  "log10_rho": [
+   -7.5,
+   0.5,
+   321
+  ],
+  "prediction_parents": 32768,
+  "refit_parents": 32768,
+  "resamples": 2000,
+  "rollout_parents_per_seed": 4096
+ },
+ "refit": {
+  "constants": {
+   "T1.6_h0.12": {
+    "I_candidate_3": 8.971542047528868e-08,
+    "g_v": 0.08490023902098241,
+    "r_c": 4.494871773255571,
+    "t_i": 400,
+    "t_i_max": 1988
+   },
+   "T1.6_h0.14": {
+    "I_candidate_3": 3.009134366423349e-07,
+    "g_v": 0.09905027885781284,
+    "r_c": 3.8527472342190605,
+    "t_i": 288,
+    "t_i_max": 1025
+   },
+   "T1.6_h0.18": {
+    "I_candidate_3": 1.5108020275401265e-06,
+    "g_v": 0.1273503585314736,
+    "r_c": 2.996581182170381,
+    "t_i": 169,
+    "t_i_max": 424
+   },
+   "T1.6_h0.24": {
+    "I_candidate_3": 6.1998015740211296e-06,
+    "g_v": 0.16980047804196477,
+    "r_c": 2.2474358866277857,
+    "t_i": 91,
+    "t_i_max": 196
+   },
+   "T1.6_h0.36": {
+    "I_candidate_3": 2.5441810943170663e-05,
+    "g_v": 0.2547007170629472,
+    "r_c": 1.4982905910851905,
+    "t_i": 38,
+    "t_i_max": 90
+   },
+   "T1.8_h0.12": {
+    "I_candidate_3": 1.1588289227220637e-06,
+    "g_v": 0.11268258284538885,
+    "r_c": 3.3489747617372534,
+    "t_i": 55,
+    "t_i_max": 508
+   },
+   "T2.0_h0.12": {
+    "I_candidate_3": 8.973071107359659e-06,
+    "g_v": 0.1413237318939005,
+    "r_c": 2.0854668940346746,
+    "t_i": 11,
+    "t_i_max": 170
+   }
+  },
+  "main": "R1",
+  "procedure": "policy.py Refit, policy_apply.py fit and curves"
+ },
+ "rules": {
+  "budgets": [
+   256,
+   1024,
+   4096
+  ],
+  "delta": 0.05,
+  "eps": 0.001,
+  "m": 0.02,
+  "pools": 64,
+  "rule_by_temperature": {
+   "1.6": "5",
+   "1.8": "5",
+   "2.0": "5"
+  },
+  "single": "5"
+ },
+ "seeds": {
+  "fit_of_candidate_3": 20261214,
+  "goodness_of_fit": 20261223,
+  "refit_tables": 20261221,
+  "resampling": 20261224,
+  "rollout_of_candidates_4_and_5": [
+   0,
+   1,
+   2
+  ],
+  "simulation_of_predictions": 20261215,
+  "training_of_candidates_4_and_5": {
+   "attention/F_K4_R2_lr0.001_s0": 20261220,
+   "attention/F_K4_R2_lr0.001_s1": 20261221,
+   "attention/F_K4_R2_lr0.001_s2": 20261222,
+   "cnn/F_K2_R2_lr0.0003_s0": 20261220,
+   "cnn/F_K2_R2_lr0.0003_s1": 20261221,
+   "cnn/F_K2_R2_lr0.0003_s2": 20261222
+  }
+ },
+ "use": {
+  "fit_of_candidate_3": "classical.py Sim, before the freeze",
+  "goodness_of_fit": "policy_apply.py: default_rng([seed, 10 T, 100 h, N, pool, j])",
+  "refit_tables": "policy.py Refit.__init__: sha256 of '<seed> <L>' (classical.py Sim)",
+  "resampling": "policy_score.py: default_rng of [seed, 10 T, 100 h] for the pools, [seed, 10 T, 100 h, L] for the true parents, [seed, 10 T, 100 h, L, parents] for the sampling noise",
+  "rollout_of_candidates_4_and_5": "rollout.py cell_seed: sha256 of [seed, T, h, L], before the freeze",
+  "simulation_of_predictions": "refitted curves (policy.py Refit.curve), candidate 3 (classical.py) and the theory K2, K3 (theory.py): sha256 of '<seed> <L>' (classical.py Sim)",
+  "training_of_candidates_4_and_5": "seed of the run in config.json (the validation sample has a fixed seed in learned.py), before the freeze"
+ }
+}

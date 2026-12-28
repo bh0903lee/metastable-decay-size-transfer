@@ -1,0 +1,13 @@
+name: metastable-decay
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - numpy=1.26.4
+  - scipy=1.15.2
+  - gxx_linux-64      # g++ with OpenMP for the C++ kernels (or a system g++)
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch==2.9.0
+      - triton==3.5.0

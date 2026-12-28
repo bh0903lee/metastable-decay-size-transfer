@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.so
+build/
+*.log
+# outputs of runs and of the tests
+queues/
+out/
+# the npz files under results/ are part of the release
+results/**/*.pt
+.venv/

@@ -1,0 +1,36 @@
+{
+ "width": 64,
+ "heads": 4,
+ "window": 5,
+ "mlp": 512,
+ "batch_blocks": 262144,
+ "epoch_transitions": 1000000,
+ "max_epochs": 60,
+ "patience": 5,
+ "weight_decay": 0.01,
+ "clip": 1.0,
+ "valid_per_size": 16384,
+ "filter_grid": [
+  0.05,
+  0.1,
+  0.2,
+  0.3,
+  0.4
+ ],
+ "filter_rate": 0.001,
+ "disk_rate": 0.001,
+ "min_kept": 1000,
+ "dt_sweeps": 1,
+ "arms": {
+  "natural": 0.5,
+  "slab": 0.25,
+  "disk": 0.25
+ },
+ "kind": "cnn",
+ "split": "F",
+ "K": 2,
+ "R": 2,
+ "lr": 0.0003,
+ "seed": 20261221,
+ "parameters": 95434
+}
