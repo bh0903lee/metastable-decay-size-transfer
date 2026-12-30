@@ -15,13 +15,13 @@ The predictions at the target sizes are scored against reference simulations, an
 compared with one scaling curve in the crossover size and time of the NG model. The same comparison is made at two further
 conditions at T = 1.8 (|h| = 0.08 and 0.07), and further analyses test the assumptions of the NG model.
 
-The version that accompanies the submitted manuscript is the release `v1.0-submission`.
+The version that accompanies the submitted manuscript is the release `v1.1-submission`.
 
 ## Quick start: score the predictions again (CPU)
 
 ```
 sha256sum -c MANIFEST.sha256                       # every file of the release; MANIFEST.sha256 does not list itself
-python3.10 -m venv .venv && . .venv/bin/activate && pip install numpy==1.26.4 scipy==1.15.2   # Python 3.10; enough for the checks
+python3.10 -m venv .venv && . .venv/bin/activate && pip install numpy==1.26.4 scipy==1.15.2   # Python 3.10; enough for the first four checks
 CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 python -B scripts/rescore.py OUT_DIR --jobs 4 --main-only
 ```
 
@@ -71,6 +71,18 @@ Section S16) and the ratios of their mean reversal times to the reference from t
 reference reversal times, the scaled means of the reference in Fig. 4a, and the shape ratios R of the reference in
 Fig. 4b. The intervals and the points of the simulators and of the NG model in Fig. 4 are not recomputed. It ends with
 `182 of 182 comparisons agree`.
+
+```
+python -m pip install torch==2.9.0
+CUDA_VISIBLE_DEVICES= python -B scripts/check_networks.py
+```
+
+loads the weights of the six networks, simulates 1024 trajectories with each at one condition and size
+(T = 2.0, |h| = 0.12, L = 24), each followed until reversal or the end of the scoring window, and compares the survival functions with the stored predictions of the same networks
+(4096 trajectories each). New random numbers are used, so the curves agree within the sampling error only. It took
+ten minutes on a shared workstation (CPU) and ends with `6 of 6 networks agree with the stored predictions`. To run the
+networks elsewhere, use `load_network` of this script with `reversal` of `research/cand/rollout.py` at the temperatures,
+field magnitudes and sizes of the paper.
 
 The scaling curve itself (`results/a_final/scaling/ng_scaling_curve.json`) is made by
 `python -B scripts/ng_scaling_curve.py OUT.json`, a simulation of growing discs that needs numpy only.
@@ -152,7 +164,7 @@ file and below.
 
 | Path | Content |
 |---|---|
-| `scripts/rescore.py`, `scripts/check_additional.py`, `scripts/check_scaling.py`, `scripts/check_further.py` | the four checks above |
+| `scripts/rescore.py`, `scripts/check_additional.py`, `scripts/check_scaling.py`, `scripts/check_further.py`, `scripts/check_networks.py` | the five checks above |
 | `scripts/ng_scaling_curve.py` | the scaling curve of the NG model with zero initial radius and no delay (growing discs; no Ising simulation) |
 | `research/cand/` | the predictors: empirical curve, single-droplet and NG models (`classical.py`, `nucgrow.cpp`), band and disc observables (`observe.py`, `nucslab.cpp`), the two-constant theory (`theory.py`), the neural simulators (`learned.py`, `pack.py`, `verdict.py`, `component.cpp`, `rollout.py`, `search.py`, `runstore.py`, `predict88.py`), selection, refits and scoring (`policy.py`, `policy_tables.py`, `policy_apply.py`, `policy_score.py`), the stored predictions (`freeze.py`, `freeze_files.py`, `recheck.py`, `loaders.py`); `test_*.py` are their tests |
 | `research/a_dev/` | development stage: task generation, analysis of the development runs (natural, band and disc arms), the median regressions and the scoring design, the rate refit, and the further comparisons at the test conditions (`holdout_condition_breakdown.py`, `holdout_time_factor_rate_grid.py`, `holdout_lists_measures.py`, `holdout_lists_rows_columns.py`) |
@@ -189,6 +201,7 @@ file and below.
 | `a_policy/frozen/seeds.json` | random-seed labels, the fixed rules and the refit constants |
 | `models/theory_v1/fits.json` | constants of the two-constant theory (K = 2 and 3) and the theory inputs per temperature |
 | `models/learned_v1/{attention,cnn}/F_*_s{0,1,2}/config.json` | settings of the six final network trainings (two architectures, three seeds) |
+| `models/learned_v1/{attention,cnn}/F_*_s{0,1,2}/weights.npz` | the weights used in the paper: the parameters and the two input-normalization buffers of `Model` in `research/cand/learned.py`, float32, one array per name (epoch 60 of 60, the lowest validation loss in all six trainings) |
 
 The files in `results/a_final/checks/` were extracted from the stored results of the further comparisons and from the
 fits to the small-system data. With `tables.json` and `truth.npz` they give the point losses of these comparisons and
@@ -199,7 +212,7 @@ drawn as bars in Figs. 6a and 7 are not part of the files.
 ## What runs from this repository and what is for reference
 
 Runs as released (CPU): `scripts/rescore.py`, `scripts/check_additional.py`, `scripts/check_scaling.py`,
-`scripts/check_further.py`, `scripts/ng_scaling_curve.py`, `research/further/shape_curve.py` (argument: number of
+`scripts/check_further.py`, `scripts/check_networks.py` (torch), `scripts/ng_scaling_curve.py`, `research/further/shape_curve.py` (argument: number of
 processes; about five million realizations), and the tests
 
 ```
@@ -250,14 +263,14 @@ system is mounted under `/home/`) are placeholders or the original values and mu
 ## Data not included
 
 The full raw simulation output (records and checkpoints), the small-system observations and complete fit
-records, the per-case resampling draws and the training data are not included because of their size. They and the
-trained network weights are available from the author on reasonable request. The reference reversal times and the configurations of Fig. 2 are
+records, the per-case resampling draws and the training data are not included because of their size. They are
+available from the author on reasonable request. The reference reversal times and the configurations of Fig. 2 are
 included as processed data.
 
 ## Environment
 
 - Python 3.10 with numpy 1.26.4, scipy 1.15.2, torch 2.9.0 (CUDA 12.8 build) and triton 3.5.0 (`requirements.txt`,
-  or `environment.yml` for conda). The checks and the scaling curve need only numpy and scipy.
+  or `environment.yml` for conda). The checks (except `check_networks.py`, which needs torch) and the scaling curve need only numpy and scipy.
 - A C++ compiler with OpenMP (`g++`; g++ 7.5 and 9.4 were used) for `main/cpu_kernels.cpp`, `research/cand/nucgrow.cpp`,
   `nucslab.cpp` and `component.cpp`, which are compiled on first use.
 - The simulations and the network training ran on NVIDIA RTX A5000 GPUs (driver 525 and 535) on Linux
